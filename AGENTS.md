@@ -25,10 +25,9 @@
 
 ## Privacy and Data Handling Invariants
 
-- No network requests are allowed during PDF processing in any channel:
-  - web
-  - CLI
-  - desktop
+- PDF processing and result downloads must work locally without a network connection once required assets are loaded.
+- Web only: optional Simple Analytics requests may occur during processing. No PDF operation may depend on analytics or transmit document data or metadata.
+- CLI and desktop: no network requests during PDF processing and no analytics.
 - User PDF files must never be uploaded, persisted server-side, or inspected by a backend service.
 - Any proposal that introduces server-side PDF processing is out of scope.
 - If a change risks one of these invariants, stop and request explicit confirmation.
@@ -63,7 +62,9 @@
   - page views
   - high-level tool usage
   - high-level CTA clicks
-- Analytics events should contain the event name only, without sensitive payload.
+- Pass only typed, allowlisted event names to Simple Analytics. Never include a payload, user identifier, free-form input or error details.
+- Respect browser Do Not Track before loading the provider and sending events. Drop unavailable events without persistence or retries.
+- Count downloads at the local download trigger, once per action including batches. Opening or dismissing a dialog is not a request.
 - When in doubt, do not log and do not track.
 
 ## Commit and Validation Rules

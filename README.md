@@ -90,7 +90,9 @@ Filegap is designed as a local PDF tools project, not a cloud PDF processing ser
 - The web app architecture is backend-free for PDF operations.
 - Browser processing uses local `ArrayBuffer` and `Blob` data.
 - The CLI and desktop app process files locally.
-- No network requests are allowed during PDF processing across web, CLI, and desktop workflows.
+- Web tools process and download results offline once required assets are loaded. Optional Simple Analytics requests may occur during processing. Files and document metadata stay on your device.
+- The web app skips analytics when the browser signals Do Not Track. See the [privacy policy](docs/privacy.md).
+- CLI and desktop make no network requests during PDF processing and have no analytics.
 - User PDFs must not be uploaded, persisted server-side, or inspected by a backend service.
 
 ## Web Guardrails

@@ -12,12 +12,11 @@ export function PrivacyPage() {
     >
       <Card>
         <div className='space-y-6 text-sm leading-relaxed text-ui-muted'>
-          <p>Last updated: March 16, 2026.</p>
+          <p>Last updated: December 22, 2026.</p>
 
           <section className='space-y-2'>
             <p className='text-ui-text'>
-              Filegap works differently from most online PDF tools. No uploads. No servers. No
-              surprises.
+              Your browser processes PDFs directly on your device. Filegap has no server for PDF processing.
             </p>
           </section>
 
@@ -29,7 +28,7 @@ export function PrivacyPage() {
               <li>Works even without internet</li>
               <li>No tracking of your documents</li>
             </ul>
-            <p>Try it yourself: disconnect your internet and use the tool. It still works.</p>
+            <p>Once the tool and its required resources have loaded, you can disconnect and still process and download your files.</p>
           </section>
 
           <section className='space-y-2'>
@@ -40,35 +39,28 @@ export function PrivacyPage() {
               <li>Your files are never stored by Filegap.</li>
               <li>Your files are never inspected by Filegap.</li>
             </ul>
-            <p>Think of it as an air-gapped environment for your files - without the complexity.</p>
           </section>
 
           <section className='space-y-2'>
             <h2 className='font-heading text-lg font-semibold text-ui-text'>Analytics</h2>
             <p>
-              Filegap is privacy-first by design. We use <a href="https://simpleanalytics.com">SimpleAnalytics</a> and collect only anonymous
-              high-level usage signals to understand which features are useful.
+              We use <a href="https://simpleanalytics.com">Simple Analytics</a> to count page views,
+              tool usage and clicks on download and support links. Analytics requests may occur while
+              you work on a PDF. Processing and downloading your files work without analytics.
             </p>
             <p>
-              We may record anonymous events such as when a user clicks "Extract pages" or
-              completes a file operation. These events are aggregated and cannot be linked to an
-              individual.
+              When your browser signals Do Not Track, we skip loading the analytics script.
+              Otherwise, Filegap sends event names for actions such as starting, completing or
+              failing a merge and requesting a download. A batch counts as one request.
+              We cannot tell whether you saved the result.
             </p>
             <p>
-              Analytics helps us improve the product, not track people. We do not track users
-              across sessions and we do not build user profiles.
-            </p>
-            <p>
-              We do not collect any information that can identify your documents, such as file names, paths, or content.
-            </p>
-            <p>
-              We may collect minimal, non-identifying metrics such as high-level tool usage counts to
-              understand feature usefulness. These events do not include file details or document
-              operation payloads.
+              Simple Analytics may include the page path, browser, operating system, time and a
+              per-event ID. Filegap adds no user identifier, document details, form input or error
+              messages. We do not build user profiles.
             </p>
             <p>What we do not collect through analytics:</p>
             <ul className='list-disc space-y-1 pl-5'>
-              <li>No personal data</li>
               <li>No persistent user identifiers</li>
               <li>No profiling</li>
               <li>No fingerprinting</li>
@@ -117,8 +109,8 @@ export function PrivacyPage() {
             <h2 className='font-heading text-lg font-semibold text-ui-text'>In short</h2>
             <ul className='list-disc space-y-1 pl-5'>
               <li>Your files stay on your device</li>
-              <li>Nothing is uploaded</li>
-              <li>Nothing is stored</li>
+              <li>No documents are uploaded</li>
+              <li>Filegap does not store your documents on a server</li>
               <li>Only high-level tool usage is tracked, never your files</li>
             </ul>
           </section>

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
 import { extractEmbeddedImages } from '../../adapters/pdfEngine';
 import { ExtractImagesPage } from './ExtractImagesPage';
@@ -19,6 +19,10 @@ vi.mock('../../adapters/pdfEngine', async () => {
 const mockedExtractEmbeddedImages = vi.mocked(extractEmbeddedImages);
 
 describe('ExtractImagesPage', () => {
+  afterEach(() => {
+    delete window.sa_event;
+  });
+
   function renderExtractImagesPage() {
     return render(
       <MemoryRouter initialEntries={['/extract-images']}>
@@ -54,6 +58,8 @@ describe('ExtractImagesPage', () => {
   });
 
   it('extracts supported embedded images into a ZIP output', async () => {
+    const send = vi.fn();
+    window.sa_event = send;
     const user = userEvent.setup();
     renderExtractImagesPage();
 
@@ -71,6 +77,7 @@ describe('ExtractImagesPage', () => {
       expect(screen.getByText('Extraction completed')).toBeInTheDocument();
     });
 
+    expect(send.mock.calls).toEqual([['extract_images_started'], ['extract_images_completed']]);
     expect(mockedExtractEmbeddedImages).toHaveBeenCalled();
     expect(screen.getByText('1 embedded image is ready in one ZIP file.')).toBeInTheDocument();
     expect(screen.getByText('source-embedded-images.zip')).toBeInTheDocument();
@@ -83,6 +90,8 @@ describe('ExtractImagesPage', () => {
   });
 
   it('shows an empty result state when no supported images are found', async () => {
+    const send = vi.fn();
+    window.sa_event = send;
     const user = userEvent.setup();
     mockedExtractEmbeddedImages.mockRejectedValue(new Error('No supported embedded images found.'));
     renderExtractImagesPage();
@@ -96,5 +105,6 @@ describe('ExtractImagesPage', () => {
     await waitFor(() => {
       expect(screen.getAllByText('No supported embedded images were found in this PDF.').length).toBeGreaterThan(0);
     });
+    expect(send.mock.calls).toEqual([['extract_images_started'], ['extract_images_failed']]);
   });
 });

@@ -286,6 +286,7 @@ export function MergePdfPage({ seoConfig }: MergePdfPageProps = {}) {
       return;
     }
 
+    trackToolEvent('started', 'merge');
     setIsProcessing(true);
     setStatus({
       tone: 'info',
@@ -345,8 +346,9 @@ export function MergePdfPage({ seoConfig }: MergePdfPageProps = {}) {
           pageCount: await extractPageCountFromBytes(output),
         });
         setShowDownloadGate(false);
-        trackToolEvent('completed', 'merge', { files_count: files.length });
+        trackToolEvent('completed', 'merge');
       } catch (error) {
+        trackToolEvent('failed', 'merge');
         const reason = error instanceof Error ? error.message : 'unknown merge error';
         setStatus({ tone: 'error', message: `Merge failed: ${reason}` });
       } finally {
@@ -356,6 +358,7 @@ export function MergePdfPage({ seoConfig }: MergePdfPageProps = {}) {
     }
 
     if (response.type !== 'merge') {
+      trackToolEvent('failed', 'merge');
       setStatus({ tone: 'error', message: 'Invalid worker response type for merge.' });
       setIsProcessing(false);
       return;
@@ -368,12 +371,15 @@ export function MergePdfPage({ seoConfig }: MergePdfPageProps = {}) {
     });
     setShowDownloadGate(false);
     setIsProcessing(false);
-    trackToolEvent('completed', 'merge', { files_count: files.length });
+    trackToolEvent('completed', 'merge');
   }
 
   function handleMergeCtaClick(): void {
-    trackToolEvent('started', 'merge', { files_count: files.length });
-    void handleMerge();
+    void handleMerge().catch(() => {
+      trackToolEvent('failed', 'merge');
+      setIsProcessing(false);
+      setStatus({ tone: 'error', message: 'Could not process the selected PDF input.' });
+    });
   }
 
   function startNewMerge(): void {
@@ -403,6 +409,7 @@ export function MergePdfPage({ seoConfig }: MergePdfPageProps = {}) {
       return;
     }
     saveBlob('merged.pdf', mergedOutput);
+    trackToolEvent('download_requested', 'merge');
     setShowDownloadGate(false);
   }
 
@@ -539,7 +546,7 @@ export function MergePdfPage({ seoConfig }: MergePdfPageProps = {}) {
                 showTitle={false}
                 secondaryActionLabel='Open in Workflow Builder'
                 secondaryActionOnClick={openInWorkflowBuilder}
-                onSecondaryActionClick={() => trackEvent('selection_made', { tool: 'merge' })}
+                onSecondaryActionClick={() => trackEvent('selection_made')}
               />
             </section>
           ) : null}

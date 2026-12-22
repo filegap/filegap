@@ -292,7 +292,8 @@ export function OptimizePdfPage() {
       return;
     }
 
-    trackToolEvent('selection_made', 'optimize');
+    trackEvent('selection_made');
+    trackToolEvent('started', 'optimize');
     setIsProcessing(true);
     setStatus({
       tone: 'info',
@@ -350,6 +351,7 @@ export function OptimizePdfPage() {
       try {
         optimized = await optimizePdfBuffer(fileBuffer);
       } catch (error) {
+        trackToolEvent('failed', 'optimize');
         const reason = error instanceof Error ? error.message : 'unknown optimize error';
         setStatus({ tone: 'error', message: `Optimize failed: ${reason}` });
         setIsProcessing(false);
@@ -357,6 +359,7 @@ export function OptimizePdfPage() {
       }
     } else {
       if (response.type !== 'optimize') {
+        trackToolEvent('failed', 'optimize');
         setStatus({ tone: 'error', message: 'Invalid worker response type for optimize.' });
         setIsProcessing(false);
         return;
@@ -377,8 +380,11 @@ export function OptimizePdfPage() {
   }
 
   function handleOptimizeCtaClick(): void {
-    trackToolEvent('started', 'optimize');
-    void handleOptimize();
+    void handleOptimize().catch(() => {
+      trackToolEvent('failed', 'optimize');
+      setIsProcessing(false);
+      setStatus({ tone: 'error', message: 'Could not process the selected PDF input.' });
+    });
   }
 
   function startNewOptimize(): void {
@@ -411,6 +417,7 @@ export function OptimizePdfPage() {
       return;
     }
     saveBlob(output.filename, output.bytes);
+    trackToolEvent('download_requested', 'optimize');
     setShowDownloadGate(false);
   }
 
@@ -529,7 +536,7 @@ export function OptimizePdfPage() {
                   showTitle={false}
                   secondaryActionLabel='Open in Workflow Builder'
                   secondaryActionOnClick={openInWorkflowBuilder}
-                  onSecondaryActionClick={() => trackEvent('selection_made', { tool: 'optimize' })}
+                  onSecondaryActionClick={() => trackEvent('selection_made')}
                 />
               </section>
 

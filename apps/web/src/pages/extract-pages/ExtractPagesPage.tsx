@@ -473,8 +473,9 @@ export function ExtractPagesPage({ seoConfig }: ExtractPagesPageProps = {}) {
       return;
     }
     const ranges = parsedRanges.ranges;
-    trackToolEvent('selection_made', 'extract');
+    trackEvent('selection_made');
 
+    trackToolEvent('started', 'extract');
     setIsProcessing(true);
     setStatus({
       tone: 'info',
@@ -532,6 +533,7 @@ export function ExtractPagesPage({ seoConfig }: ExtractPagesPageProps = {}) {
       try {
         extracted = await extractPdfByRanges(fileBuffer, ranges);
       } catch (error) {
+        trackToolEvent('failed', 'extract');
         const reason = error instanceof Error ? error.message : 'unknown extract error';
         setStatus({ tone: 'error', message: `Extract failed: ${reason}` });
         setIsProcessing(false);
@@ -539,6 +541,7 @@ export function ExtractPagesPage({ seoConfig }: ExtractPagesPageProps = {}) {
       }
     } else {
       if (response.type !== 'extract') {
+        trackToolEvent('failed', 'extract');
         setStatus({ tone: 'error', message: 'Invalid worker response type for extract.' });
         setIsProcessing(false);
         return;
@@ -558,8 +561,11 @@ export function ExtractPagesPage({ seoConfig }: ExtractPagesPageProps = {}) {
   }
 
   function handleExtractCtaClick(): void {
-    trackToolEvent('started', 'extract');
-    void handleExtract();
+    void handleExtract().catch(() => {
+      trackToolEvent('failed', 'extract');
+      setIsProcessing(false);
+      setStatus({ tone: 'error', message: 'Could not process the selected PDF input.' });
+    });
   }
 
   function startNewExtract(): void {
@@ -603,6 +609,7 @@ export function ExtractPagesPage({ seoConfig }: ExtractPagesPageProps = {}) {
       return;
     }
     saveBlob(output.filename, output.bytes);
+    trackToolEvent('download_requested', 'extract');
     setShowDownloadGate(false);
   }
 
@@ -793,7 +800,7 @@ export function ExtractPagesPage({ seoConfig }: ExtractPagesPageProps = {}) {
                   showTitle={false}
                   secondaryActionLabel='Open in Workflow Builder'
                   secondaryActionOnClick={openInWorkflowBuilder}
-                  onSecondaryActionClick={() => trackEvent('selection_made', { tool: 'extract' })}
+                  onSecondaryActionClick={() => trackEvent('selection_made')}
                 />
               </section>
 

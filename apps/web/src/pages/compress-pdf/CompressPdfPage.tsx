@@ -293,7 +293,8 @@ export function CompressPdfPage({ seoConfig }: CompressPdfPageProps = {}) {
       return;
     }
 
-    trackToolEvent('selection_made', 'compress');
+    trackEvent('selection_made');
+    trackToolEvent('started', 'compress');
     setIsProcessing(true);
     setStatus({
       tone: 'info',
@@ -340,6 +341,7 @@ export function CompressPdfPage({ seoConfig }: CompressPdfPageProps = {}) {
       try {
         compressed = await compressPdfBuffer(fileBuffer, preset);
       } catch (error) {
+        trackToolEvent('failed', 'compress');
         const reason = error instanceof Error ? error.message : 'unknown compress error';
         setStatus({ tone: 'error', message: `Compress failed: ${reason}` });
         setIsProcessing(false);
@@ -347,6 +349,7 @@ export function CompressPdfPage({ seoConfig }: CompressPdfPageProps = {}) {
       }
     } else {
       if (response.type !== 'compress') {
+        trackToolEvent('failed', 'compress');
         setStatus({ tone: 'error', message: 'Invalid worker response type for compress.' });
         setIsProcessing(false);
         return;
@@ -369,8 +372,11 @@ export function CompressPdfPage({ seoConfig }: CompressPdfPageProps = {}) {
   }
 
   function handleCompressCtaClick(): void {
-    trackToolEvent('started', 'compress');
-    void handleCompress();
+    void handleCompress().catch(() => {
+      trackToolEvent('failed', 'compress');
+      setIsProcessing(false);
+      setStatus({ tone: 'error', message: 'Could not process the selected PDF input.' });
+    });
   }
 
   function startNewCompress(): void {
@@ -398,6 +404,7 @@ export function CompressPdfPage({ seoConfig }: CompressPdfPageProps = {}) {
       return;
     }
     saveBlob(output.filename, output.bytes);
+    trackToolEvent('download_requested', 'compress');
     setShowDownloadGate(false);
   }
 
@@ -540,7 +547,7 @@ export function CompressPdfPage({ seoConfig }: CompressPdfPageProps = {}) {
                 showTitle={false}
                 secondaryActionLabel='Open in Workflow Builder'
                 secondaryActionOnClick={openInWorkflowBuilder}
-                onSecondaryActionClick={() => trackEvent('selection_made', { tool: 'compress' })}
+                onSecondaryActionClick={() => trackEvent('selection_made')}
               />
             </section>
 

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SplitPdfPage } from './SplitPdfPage';
 import { splitPdfByRanges } from '../../adapters/pdfEngine';
@@ -34,6 +34,10 @@ vi.mock('../../adapters/pdfEngine', async () => {
 });
 
 describe('SplitPdfPage', () => {
+  afterEach(() => {
+    delete window.sa_event;
+  });
+
   function renderSplitPage() {
     return render(
       <MemoryRouter initialEntries={['/split-pdf']}>
@@ -76,6 +80,9 @@ describe('SplitPdfPage', () => {
   });
 
   it('splits file and renders output downloads', async () => {
+    const send = vi.fn();
+    window.sa_event = send;
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const user = userEvent.setup();
     vi.mocked(splitPdfByRanges).mockResolvedValue([
       new Uint8Array([1]),
@@ -106,6 +113,21 @@ describe('SplitPdfPage', () => {
     expect(screen.queryByRole('button', { name: 'Split PDF' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Download' })).toHaveLength(3);
     expect(screen.getByText('Pages 3')).toBeInTheDocument();
+    expect(send.mock.calls).toEqual([['selection_made'], ['split_started'], ['split_completed']]);
+
+    send.mockClear();
+    await user.click(screen.getByRole('button', { name: 'Download all' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(send).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Download all' }));
+    await user.click(screen.getByRole('button', { name: 'Download PDF' }));
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(3));
+    expect(send.mock.calls).toEqual([['split_download_requested']]);
+
+    await user.click(screen.getAllByRole('button', { name: 'Download' })[0]);
+    expect(click).toHaveBeenCalledTimes(4);
+    click.mockRestore();
+    expect(send.mock.calls).toEqual([['split_download_requested'], ['split_download_requested']]);
   });
 
   it('shows processing steps and updates CLI preview with split ranges', async () => {

@@ -257,6 +257,7 @@ export function PdfToImagesPage({ seoConfig }: PdfToImagesPageProps = {}) {
       });
       trackToolEvent('completed', 'images');
     } catch {
+      trackToolEvent('failed', 'images');
       setStatus({
         tone: 'error',
         message: 'Conversion failed. Try a smaller PDF or the screen preset.',
@@ -288,6 +289,7 @@ export function PdfToImagesPage({ seoConfig }: PdfToImagesPageProps = {}) {
       return;
     }
     saveBlob(output.filename, output.bytes, 'application/zip');
+    trackToolEvent('download_requested', 'images');
     setShowDownloadGate(false);
   }
 
