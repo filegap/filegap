@@ -412,8 +412,9 @@ export function ReorderPdfPage({ seoConfig }: ReorderPdfPageProps = {}) {
       return;
     }
     const pageOrder = parsedOrder.pageOrder;
-    trackToolEvent('selection_made', 'reorder');
+    trackEvent('selection_made');
 
+    trackToolEvent('started', 'reorder');
     setIsProcessing(true);
     setStatus({
       tone: 'info',
@@ -471,6 +472,7 @@ export function ReorderPdfPage({ seoConfig }: ReorderPdfPageProps = {}) {
       try {
         reordered = await reorderPdfPages(fileBuffer, pageOrder);
       } catch (error) {
+        trackToolEvent('failed', 'reorder');
         const reason = error instanceof Error ? error.message : 'unknown reorder error';
         setStatus({ tone: 'error', message: `Reorder failed: ${reason}` });
         setIsProcessing(false);
@@ -478,6 +480,7 @@ export function ReorderPdfPage({ seoConfig }: ReorderPdfPageProps = {}) {
       }
     } else {
       if (response.type !== 'reorder') {
+        trackToolEvent('failed', 'reorder');
         setStatus({ tone: 'error', message: 'Invalid worker response type for reorder.' });
         setIsProcessing(false);
         return;
@@ -497,8 +500,11 @@ export function ReorderPdfPage({ seoConfig }: ReorderPdfPageProps = {}) {
   }
 
   function handleReorderCtaClick(): void {
-    trackToolEvent('started', 'reorder');
-    void handleReorder();
+    void handleReorder().catch(() => {
+      trackToolEvent('failed', 'reorder');
+      setIsProcessing(false);
+      setStatus({ tone: 'error', message: 'Could not process the selected PDF input.' });
+    });
   }
 
   function startNewReorder(): void {
@@ -526,6 +532,7 @@ export function ReorderPdfPage({ seoConfig }: ReorderPdfPageProps = {}) {
       return;
     }
     saveBlob(output.filename, output.bytes);
+    trackToolEvent('download_requested', 'reorder');
     setShowDownloadGate(false);
   }
 
@@ -713,7 +720,7 @@ export function ReorderPdfPage({ seoConfig }: ReorderPdfPageProps = {}) {
                   showTitle={false}
                   secondaryActionLabel='Open in Workflow Builder'
                   secondaryActionOnClick={openInWorkflowBuilder}
-                  onSecondaryActionClick={() => trackEvent('selection_made', { tool: 'reorder' })}
+                  onSecondaryActionClick={() => trackEvent('selection_made')}
                 />
               </section>
 

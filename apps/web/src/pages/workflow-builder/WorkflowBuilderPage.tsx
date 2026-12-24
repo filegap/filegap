@@ -9,6 +9,7 @@ import { SectionBlock } from '../../components/layout/SectionBlock';
 import { Button } from '../../components/ui/Button';
 import { CliPreviewCard } from '../../components/ui/CliPreviewCard';
 import { DropZone } from '../../components/ui/DropZone';
+import { trackToolEvent } from '../../lib/analytics/trackEvent';
 import { PreDownloadModal } from '../../components/ui/PreDownloadModal';
 import { SimpleProcessFlow } from '../../components/ui/SimpleProcessFlow';
 import { UploadedFilesTable } from '../../components/ui/UploadedFilesTable';
@@ -471,6 +472,7 @@ export function WorkflowBuilderPage() {
       return;
     }
 
+    trackToolEvent('started', 'workflow');
     setIsRunning(true);
     setOutputs([]);
     setStatus({ tone: 'info', message: 'Running workflow locally in your browser...' });
@@ -573,11 +575,13 @@ export function WorkflowBuilderPage() {
       );
 
       setOutputs(finalOutputs);
+      trackToolEvent('completed', 'workflow');
       setStatus({
         tone: 'success',
         message: `Workflow completed. Generated ${finalOutputs.length} output file${finalOutputs.length > 1 ? 's' : ''}.`,
       });
     } catch (error) {
+      trackToolEvent('failed', 'workflow');
       setStatus({
         tone: 'error',
         message: error instanceof Error ? error.message : 'Workflow failed.',
@@ -600,11 +604,13 @@ export function WorkflowBuilderPage() {
   }
 
   function handleConfirmDownload() {
+    if (!outputs.length) return;
     if (outputs.length === 1) {
       downloadOutput(outputs[0]);
     } else {
       downloadAllOutputs();
     }
+    trackToolEvent('download_requested', 'workflow');
     setShowDownloadGate(false);
   }
 

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WorkflowBuilderPage } from './WorkflowBuilderPage';
 
@@ -31,6 +31,10 @@ vi.mock('../../adapters/pdfEngine', async () => {
 });
 
 describe('WorkflowBuilderPage', () => {
+  afterEach(() => {
+    delete window.sa_event;
+  });
+
   it('renders dropzone-only state before files are loaded', () => {
     render(
       <MemoryRouter initialEntries={['/workflow-builder']}>
@@ -98,6 +102,8 @@ describe('WorkflowBuilderPage', () => {
 
   it('shows completed state with gated download and filegap output naming', async () => {
     const user = userEvent.setup();
+    const send = vi.fn();
+    window.sa_event = send;
     const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test');
     const revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const originalCreateElement = document.createElement.bind(document);
@@ -138,8 +144,12 @@ describe('WorkflowBuilderPage', () => {
     await user.click(screen.getByRole('button', { name: 'Download PDF' }));
     expect(screen.getByText('Your PDF is ready')).toBeInTheDocument();
 
+    expect(send.mock.calls).toEqual([['workflow_started'], ['workflow_completed']]);
     const modalDownloadButton = screen.getAllByRole('button', { name: 'Download PDF' })[1];
     await user.click(modalDownloadButton);
+    expect(send.mock.calls).toEqual([
+      ['workflow_started'], ['workflow_completed'], ['workflow_download_requested'],
+    ]);
 
     expect(createdAnchors.some((anchor) => anchor.download === 'filegap-optimize-pdf-output.pdf')).toBe(true);
     expect(createObjectURLSpy).toHaveBeenCalledTimes(1);

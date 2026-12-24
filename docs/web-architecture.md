@@ -136,7 +136,7 @@ Required levels:
 
 1. `debug`:
 - Technical execution details for developers.
-- Example: worker events, buffer sizes, operation timings.
+- Example: worker initialization and readiness.
 
 2. `info`:
 - User-friendly operational milestones.
@@ -155,7 +155,17 @@ Tone and content rules:
 1. `debug` can be more technical.
 2. `info`/`warn`/`error` should remain understandable by non-technical users.
 3. Never log PDF content, extracted text, or sensitive metadata.
-4. Prefer safe metrics (file count, total bytes, operation state).
+4. Never log file counts, sizes or page selections.
+
+## Optional web analytics
+
+At startup, `main.tsx` calls `loadAnalytics` outside the React render cycle.
+The analytics wrapper checks both privacy signals (Do Not Track and Global Privacy Control) and connectivity before loading
+the standard Simple Analytics script and before dispatching allowlisted names.
+Either signal disables analytics. Repeated initialization reuses the existing script.
+The provider can make requests during processing. PDF workers and download logic
+never await those requests. There is no application queue, retry loop or backend.
+See [web event semantics](web.md#web-analytics-events).
 
 ## Performance Rules
 

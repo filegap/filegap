@@ -7,6 +7,7 @@ import { ToolLandingSections } from '../../components/seo/ToolLandingSections';
 import { Button } from '../../components/ui/Button';
 import { DropZone } from '../../components/ui/DropZone';
 import { FileSelectionSummary } from '../../components/ui/FileSelectionSummary';
+import { trackToolEvent } from '../../lib/analytics/trackEvent';
 import { PreDownloadModal } from '../../components/ui/PreDownloadModal';
 import { SimpleProcessFlow } from '../../components/ui/SimpleProcessFlow';
 import { extractEmbeddedImages, type ExtractedEmbeddedImage } from '../../adapters/pdfEngine';
@@ -230,6 +231,7 @@ export function ExtractImagesPage() {
       return;
     }
 
+    trackToolEvent('started', 'extract_images');
     setIsProcessing(true);
     setOutput(null);
     setShowDownloadGate(false);
@@ -243,11 +245,13 @@ export function ExtractImagesPage() {
       const images = await extractWithFallback(bytes);
       const zipOutput = buildZipOutput(sourceFile.name, images);
       setOutput(zipOutput);
+      trackToolEvent('completed', 'extract_images');
       setStatus({
         tone: 'info',
         message: 'Embedded image extraction completed.',
       });
     } catch {
+      trackToolEvent('failed', 'extract_images');
       setStatus({
         tone: 'error',
         message: 'No supported embedded images were found in this PDF.',
@@ -270,6 +274,7 @@ export function ExtractImagesPage() {
       return;
     }
     saveBlob(output.filename, output.bytes, 'application/zip');
+    trackToolEvent('download_requested', 'extract_images');
     setShowDownloadGate(false);
   }
 

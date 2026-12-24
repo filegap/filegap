@@ -421,8 +421,9 @@ export function SplitPdfPage({ seoConfig }: SplitPdfPageProps = {}) {
       return;
     }
     const ranges = parsedRanges.ranges;
-    trackToolEvent('selection_made', 'split');
+    trackEvent('selection_made');
 
+    trackToolEvent('started', 'split');
     setIsProcessing(true);
     setStatus({
       tone: 'info',
@@ -480,6 +481,7 @@ export function SplitPdfPage({ seoConfig }: SplitPdfPageProps = {}) {
       try {
         outputBuffers = await splitPdfByRanges(fileBuffer, ranges);
       } catch (error) {
+        trackToolEvent('failed', 'split');
         const reason = error instanceof Error ? error.message : 'unknown split error';
         setStatus({ tone: 'error', message: `Split failed: ${reason}` });
         setIsProcessing(false);
@@ -487,6 +489,7 @@ export function SplitPdfPage({ seoConfig }: SplitPdfPageProps = {}) {
       }
     } else {
       if (response.type !== 'split') {
+        trackToolEvent('failed', 'split');
         setStatus({ tone: 'error', message: 'Invalid worker response type for split.' });
         setIsProcessing(false);
         return;
@@ -511,13 +514,19 @@ export function SplitPdfPage({ seoConfig }: SplitPdfPageProps = {}) {
   }
 
   function handleSplitCtaClick(): void {
-    trackToolEvent('started', 'split');
-    void handleSplit();
+    void handleSplit().catch(() => {
+      trackToolEvent('failed', 'split');
+      setIsProcessing(false);
+      setStatus({ tone: 'error', message: 'Could not process the selected PDF input.' });
+    });
   }
 
   function handleDownloadAll(): void {
     outputs.forEach((output, index) => {
-      setTimeout(() => saveBlob(output.filename, output.bytes), index * 150);
+      setTimeout(() => {
+        saveBlob(output.filename, output.bytes);
+        if (index === 0) trackToolEvent('download_requested', 'split');
+      }, index * 150);
     });
   }
 
@@ -721,7 +730,7 @@ export function SplitPdfPage({ seoConfig }: SplitPdfPageProps = {}) {
                   showTitle={false}
                   secondaryActionLabel='Open in Workflow Builder'
                   secondaryActionOnClick={openInWorkflowBuilder}
-                  onSecondaryActionClick={() => trackEvent('selection_made', { tool: 'split' })}
+                  onSecondaryActionClick={() => trackEvent('selection_made')}
                 />
               </section>
 
@@ -792,7 +801,10 @@ export function SplitPdfPage({ seoConfig }: SplitPdfPageProps = {}) {
                     </div>
                     <button
                       type='button'
-                      onClick={() => saveBlob(output.filename, output.bytes)}
+                      onClick={() => {
+                        saveBlob(output.filename, output.bytes);
+                        trackToolEvent('download_requested', 'split');
+                      }}
                       className='rounded-lg border border-ui-border px-3 py-2 text-xs font-semibold text-ui-text transition hover:bg-ui-bg'
                     >
                       Download

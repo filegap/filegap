@@ -170,6 +170,32 @@ The shared `AppFooter` renders the official Simple Analytics text link with its 
 - Serving static assets (HTML/CSS/JS) via CDN or static hosting
 - Optional anonymous analytics that never include file content, text extraction, or metadata from uploaded files
 
+### Web analytics events
+
+Optional Simple Analytics requests can overlap processing. The app skips loading
+the script when Do Not Track or Global Privacy Control (GPC) is enabled or the browser reports it is offline.
+Filegap disables optional metrics including time on page and scroll depth using
+[ignore metrics](https://docs.simpleanalytics.com/ignore-metrics). Page views and
+technical request context are separate from the event names supplied by Filegap.
+
+Tool prefixes are `merge`, `split`, `extract`, `reorder`, `optimize`, `compress`,
+`images` (PDF to Images), `extract_images` and `workflow`. Append one suffix:
+
+- `_started` after input validation accepts a run.
+- `_completed` once a local result is ready, including a successful fallback.
+- `_failed` when the run fails, without exception details.
+- `_download_requested` at the local download trigger. A batch counts once.
+  Opening or dismissing the dialog does not count. A request cannot prove a save.
+
+No custom event includes a payload. Existing selection, distribution and support
+events remain available. Requests may be missed when the script is loading,
+blocked or unavailable. Filegap never queues them.
+
+To verify, inspect browser traffic using synthetic PDFs. Check the event sequence,
+dismiss and reopen the download dialog, and confirm no document data is sent.
+Repeat separately with Do Not Track enabled, GPC enabled, the script blocked and the browser offline
+after loading the required assets.
+
 ## Implementation Checklist
 
 1. All file handling uses `File`, `ArrayBuffer`, `Uint8Array`, and `Blob` in browser runtime.
