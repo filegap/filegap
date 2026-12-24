@@ -63,7 +63,7 @@
   - high-level tool usage
   - high-level CTA clicks
 - Pass only typed, allowlisted event names to Simple Analytics. Never include a payload, user identifier, free-form input or error details.
-- Respect browser Do Not Track before loading the provider and sending events. Drop unavailable events without persistence or retries.
+- Skip provider loading and event dispatch if the browser signals Do Not Track or Global Privacy Control (GPC). Drop unavailable events without persistence or retries.
 - Count downloads at the local download trigger, once per action including batches. Opening or dismissing a dialog is not a request.
 - When in doubt, do not log and do not track.
 

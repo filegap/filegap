@@ -22,7 +22,7 @@ PDF processing must not require network requests in any channel (web, CLI, deskt
 
 ## Web analytics
 
-Filegap skips the provider script when the browser signals Do Not Track. Otherwise,
+Filegap skips the provider script when the browser signals Do Not Track or Global Privacy Control (GPC). Otherwise,
 Simple Analytics can record page views, tool usage and distribution or support clicks.
 Filegap passes only an approved event name. The provider can add technical context
 such as the page path, browser, operating system, timestamp and a per-event ID.

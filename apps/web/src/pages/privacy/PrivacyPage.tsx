@@ -12,7 +12,7 @@ export function PrivacyPage() {
     >
       <Card>
         <div className='space-y-6 text-sm leading-relaxed text-ui-muted'>
-          <p>Last updated: December 22, 2026.</p>
+          <p>Last updated: December 24, 2026.</p>
 
           <section className='space-y-2'>
             <p className='text-ui-text'>
@@ -49,15 +49,15 @@ export function PrivacyPage() {
               you work on a PDF. Processing and downloading your files work without analytics.
             </p>
             <p>
-              When your browser signals Do Not Track, we skip loading the analytics script.
-              Otherwise, Filegap sends event names for actions such as starting, completing or
-              failing a merge and requesting a download. A batch counts as one request.
+              When your browser signals Do Not Track or Global Privacy Control, we skip loading the analytics script.
+              Otherwise, all nine tools report when an operation starts, succeeds or fails and when
+              you request a download. Filegap sends only the event name. A batch counts as one request.
               We cannot tell whether you saved the result.
             </p>
             <p>
-              Simple Analytics may include the page path, browser, operating system, time and a
-              per-event ID. Filegap adds no user identifier, document details, form input or error
-              messages. We do not build user profiles.
+              We disable optional metrics such as scroll depth and time on page. Requests can still
+              include the page path, browser, operating system, timestamp and an ID for each event.
+              Filegap adds no user identifier, document details, form input or error messages. We do not build user profiles.
             </p>
             <p>What we do not collect through analytics:</p>
             <ul className='list-disc space-y-1 pl-5'>

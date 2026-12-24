@@ -160,8 +160,9 @@ Tone and content rules:
 ## Optional web analytics
 
 At startup, `main.tsx` calls `loadAnalytics` outside the React render cycle.
-The analytics wrapper checks Do Not Track and browser connectivity before loading
+The analytics wrapper checks both privacy signals (Do Not Track and Global Privacy Control) and connectivity before loading
 the standard Simple Analytics script and before dispatching allowlisted names.
+Either signal disables analytics. Repeated initialization reuses the existing script.
 The provider can make requests during processing. PDF workers and download logic
 never await those requests. There is no application queue, retry loop or backend.
 See [web event semantics](web.md#web-analytics-events).

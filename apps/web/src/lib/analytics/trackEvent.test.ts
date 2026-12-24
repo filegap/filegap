@@ -29,6 +29,38 @@ describe('web analytics', () => {
     expect(window.sa_event).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { msDoNotTrack: '1' },
+    { globalPrivacyControl: true, doNotTrack: '0' },
+  ])('skips loading and sending for %o', (signal) => {
+    vi.stubGlobal('navigator', { ...signal, onLine: true });
+    window.sa_event = vi.fn();
+    loadAnalytics();
+    trackEvent('merge_started');
+    expect(document.querySelector('script[src*="simpleanalyticscdn"]')).toBeNull();
+    expect(window.sa_event).not.toHaveBeenCalled();
+  });
+
+  it('respects window.doNotTrack', () => {
+    vi.stubGlobal('doNotTrack', '1');
+    window.sa_event = vi.fn();
+    loadAnalytics();
+    trackEvent('merge_started');
+    expect(document.querySelector('script[src*="simpleanalyticscdn"]')).toBeNull();
+    expect(window.sa_event).not.toHaveBeenCalled();
+  });
+
+  it('loads only once and rechecks GPC before dispatch', () => {
+    vi.stubGlobal('navigator', { globalPrivacyControl: false, onLine: true });
+    loadAnalytics();
+    loadAnalytics();
+    expect(document.querySelectorAll('script[src*="simpleanalyticscdn"]')).toHaveLength(1);
+    window.sa_event = vi.fn();
+    vi.stubGlobal('navigator', { globalPrivacyControl: true, onLine: true });
+    trackEvent('merge_started');
+    expect(window.sa_event).not.toHaveBeenCalled();
+  });
+
   it('drops offline events without replay', () => {
     window.sa_event = vi.fn();
     vi.stubGlobal('navigator', { onLine: false });

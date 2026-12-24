@@ -173,7 +173,7 @@ The shared `AppFooter` renders the official Simple Analytics text link with its 
 ### Web analytics events
 
 Optional Simple Analytics requests can overlap processing. The app skips loading
-the script when Do Not Track is enabled or the browser reports it is offline.
+the script when Do Not Track or Global Privacy Control (GPC) is enabled or the browser reports it is offline.
 Filegap disables optional metrics including time on page and scroll depth using
 [ignore metrics](https://docs.simpleanalytics.com/ignore-metrics). Page views and
 technical request context are separate from the event names supplied by Filegap.
@@ -193,7 +193,7 @@ blocked or unavailable. Filegap never queues them.
 
 To verify, inspect browser traffic using synthetic PDFs. Check the event sequence,
 dismiss and reopen the download dialog, and confirm no document data is sent.
-Repeat with Do Not Track enabled, the script blocked and the browser offline
+Repeat separately with Do Not Track enabled, GPC enabled, the script blocked and the browser offline
 after loading the required assets.
 
 ## Implementation Checklist

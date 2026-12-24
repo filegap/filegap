@@ -87,6 +87,17 @@ describe('ExtractImagesPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Download ZIP' }));
     expect(screen.getByText('Your image ZIP is ready')).toBeInTheDocument();
+    expect(send).toHaveBeenCalledTimes(2);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    try {
+      await user.click(screen.getAllByRole('button', { name: 'Download ZIP' })[1]);
+      expect(click).toHaveBeenCalledTimes(1);
+      expect(send.mock.calls).toEqual([
+        ['extract_images_started'], ['extract_images_completed'], ['extract_images_download_requested'],
+      ]);
+    } finally {
+      click.mockRestore();
+    }
   });
 
   it('shows an empty result state when no supported images are found', async () => {

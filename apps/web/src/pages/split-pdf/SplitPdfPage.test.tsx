@@ -101,6 +101,12 @@ describe('SplitPdfPage', () => {
     });
 
     const splitRangesInput = screen.getByPlaceholderText('1-3, 4, 5-10');
+    fireEvent.change(splitRangesInput, { target: { value: '3-1' } });
+    const split = screen.getByRole('button', { name: 'Split PDF' });
+    expect(split).toBeDisabled();
+    await user.click(split);
+    expect(send).not.toHaveBeenCalled();
+
     fireEvent.change(splitRangesInput, { target: { value: '1-2,3,4-4' } });
     await user.click(screen.getByRole('button', { name: 'Split PDF' }));
 
